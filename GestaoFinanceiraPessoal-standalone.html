@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15803d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gestão Financeira">
+<title>Gestão Financeira Pessoal</title>
+<style>
+:root{--bg:#f6f7f4;--surface:#fff;--surface-alt:#eceee9;--text:#1c241c;--dim:#6b7280;--border:#e2e5de;--accent:#15803d;--accent-soft:#dcf2e3;--expense:#dc2626;--expense-soft:#fde8e8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:480px;margin:0 auto;padding:0 16px 140px}
+h1{font-size:15px}
+button{font-family:inherit;cursor:pointer}
+.muted{color:var(--dim);font-size:14px}
+.balance{font-size:48px;font-weight:800;letter-spacing:-1px;margin:4px 0 0}
+.balance.neg{color:var(--expense)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.card{border-radius:16px;padding:14px 16px}
+.card.inc{background:var(--accent-soft)} .card.exp{background:var(--expense-soft)}
+.card b{font-size:20px;display:block;margin-top:4px}
+.monthnav{display:flex;align-items:center;justify-content:space-between;margin-top:24px}
+.monthnav button{width:40px;height:40px;border-radius:50%;border:0;background:var(--surface);font-size:18px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--surface-alt);border-radius:16px;padding:4px;margin-top:24px}
+.tabs button{border:0;background:transparent;padding:10px 0;border-radius:12px;font-weight:700;font-size:14px;color:var(--dim)}
+.tabs button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+section{margin-top:28px}
+.bar{height:8px;background:var(--surface-alt);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px}
+.day{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);margin:20px 0 8px}
+.list{background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:14px 16px;text-align:left;border-top:1px solid var(--border)}
+.row:first-child{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.row .t{flex:1;min-width:0}.row .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.row .t span{font-size:12px;color:var(--dim)}
+.amt{font-weight:700;white-space:nowrap}.amt.inc{color:var(--accent)}.amt.exp{color:var(--expense)}
+.empty{border:1px dashed var(--border);border-radius:16px;padding:36px 20px;text-align:center}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+.fab button{width:100%;border:0;border-radius:16px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet>div{background:var(--surface);width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:16px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet h2{margin:4px 0 16px}
+label{display:block;font-size:14px;color:var(--dim);margin:16px 0 6px}
+input,select{width:100%;border:1px solid var(--border);border-radius:14px;background:var(--bg);padding:12px 14px;font-size:16px;color:var(--text)}
+input.big{font-size:30px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:8px 14px;font-size:14px}
+.chips button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface-alt);border-radius:14px;padding:4px}
+.seg button{border:0;background:transparent;padding:10px;border-radius:10px;font-weight:700;color:var(--dim)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.primary{width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;padding:14px;margin-top:20px}
+.danger{width:100%;border:1px solid var(--expense);background:none;color:var(--expense);border-radius:14px;font-weight:600;padding:12px;margin-top:10px}
+.err{color:var(--expense);font-size:14px}
+.backup{display:flex;gap:8px;margin-top:28px}
+.backup button{flex:1;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:10px;font-size:13px;font-weight:600}
+.note{font-size:12px;color:var(--dim);text-align:center;margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <section style="padding-top:24px">
+    <p class="muted" id="balanceLabel" style="margin:0">Saldo atual</p>
+    <p class="balance" id="balance">R$ 0,00</p>
+    <p class="muted" id="monthResult" style="margin:8px 0 0"></p>
+  </section>
+  <div class="monthnav">
+    <button id="prevMonth" aria-label="Mês anterior">‹</button>
+    <h2 id="monthTitle" style="margin:0;font-size:16px">Dezembro de 2026</h2>
+    <button id="nextMonth" aria-label="Próximo mês">›</button>
+  </div>
+  <div class="cards">
+    <div class="card inc"><span style="color:var(--accent);font-size:13px;font-weight:700">↓ Receitas</span><b id="income">R$ 0,00</b></div>
+    <div class="card exp"><span style="color:var(--expense);font-size:13px;font-weight:700">↑ Despesas</span><b id="expense">R$ 0,00</b></div>
+  </div>
+  <div class="tabs">
+    <button data-tab="extrato" class="on">Extrato</button>
+    <button data-tab="bancos">Bancos</button>
+    <button data-tab="categorias">Categorias</button>
+  </div>
+  <div id="view"></div>
+  <div class="backup">
+    <button id="exportBtn">Exportar backup</button>
+    <button id="importBtn">Importar backup</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+  <p class="note">Os dados ficam guardados só neste celular. Para ver os mesmos lançamentos no celular da sua esposa, use Exportar backup aqui e Importar backup no celular dela — e vice-versa.</p>
+</main>
+<div class="fab"><button id="fab">+ Novo lançamento</button></div>
+<div id="sheetRoot"></div>
+<script>
+"use strict";
+const KEY="gfp-standalone-v1";
+const PALETTE=["#15803d","#0e7490","#65a30d","#d97706","#2563eb","#0891b2","#475569","#dc2626","#db2777","#ea580c","#0d9488","#78716c"];
+const DEFAULT_CATEGORIES=[
+ {name:"Salário",kind:"receita",color:"#15803d"},{name:"Freelance",kind:"receita",color:"#0e7490"},
+ {name:"Vendas",kind:"receita",color:"#65a30d"},{name:"Alimentação",kind:"despesa",color:"#d97706"},
+ {name:"Moradia",kind:"despesa",color:"#2563eb"},{name:"Transporte",kind:"despesa",color:"#0891b2"},
+ {name:"Contas e serviços",kind:"despesa",color:"#475569"},{name:"Saúde",kind:"despesa",color:"#dc2626"},
+ {name:"Lazer",kind:"despesa",color:"#db2777"},{name:"Compras",kind:"despesa",color:"#ea580c"},
+ {name:"Educação",kind:"despesa",color:"#0d9488"},{name:"Outros",kind:"ambos",color:"#78716c"}];
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.categories))return d;}}catch(e){}
+ return {transactions:[],categories:DEFAULT_CATEGORIES.map((c,i)=>({...c,id:i+1})),banks:[],seq:100};}
+let db=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function nextId(){return ++db.seq;}
+const brl=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const fmt=c=>brl.format(c/100);
+const pad=n=>String(n).padStart(2,"0");
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function curMonth(){return todayStr().slice(0,7);}
+function shiftMonth(m,delta){const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-1+delta,1);return d.getFullYear()+"-"+pad(d.getMonth()+1);}
+function monthLabel(m){const[y,mo]=m.split("-").map(Number);const s=new Intl.DateTimeFormat("pt-BR",{month:"long",year:"numeric"}).format(new Date(y,mo-1,1));return s.charAt(0).toUpperCase()+s.slice(1);}
+function dayLabel(date){const t=todayStr();const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+"-"+pad(y.getMonth()+1)+"-"+pad(y.getDate());
+ if(date===t)return "Hoje";if(date===ys)return "Ontem";
+ const[y2,m2,d2]=date.split("-").map(Number);return new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"2-digit",month:"short"}).format(new Date(y2,m2-1,d2));}
+let month=curMonth(), tab="extrato";
+const $=s=>document.querySelector(s);
+function cat(id){return db.categories.find(c=>c.id===id)||null;}
+function bank(id){return db.banks.find(b=>b.id===id)||null;}
+function monthTx(){return db.transactions.filter(t=>t.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);}
+function render(){
+ const next=shiftMonth(month,1);
+ let bal=0,inc=0,exp=0;
+ for(const t of db.transactions){if(t.date<next+"-01"){bal+=t.type==="receita"?t.amountCents:-t.amountCents;}}
+ for(const t of monthTx()){if(t.type==="receita")inc+=t.amountCents;else exp+=t.amountCents;}
+ $("#balance").textContent=fmt(bal);$("#balance").classList.toggle("neg",bal<0);
+ $("#balanceLabel").textContent=month===curMonth()?"Saldo atual":"Saldo até "+monthLabel(month).toLowerCase();
+ $("#monthResult").innerHTML="Resultado de "+monthLabel(month).toLowerCase()+": <b style='color:"+(inc-exp<0?"var(--expense)":"var(--accent)")+"'>"+fmt(inc-exp)+"</b>";
+ $("#monthTitle").textContent=monthLabel(month);
+ $("#income").textContent=fmt(inc);$("#expense").textContent=fmt(exp);
+ $("#fab").textContent=tab==="extrato"?"+ Novo lançamento":tab==="bancos"?"+ Novo banco":"+ Nova categoria";
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+ const v=$("#view");v.innerHTML="";
+ if(tab==="extrato")renderExtrato(v,inc,exp);else if(tab==="bancos")renderBancos(v);else renderCategorias(v);
+}
+function txRow(t){
+ const c=cat(t.categoryId),b=bank(t.bankId);
+ const el=document.createElement("button");el.className="row";
+ el.innerHTML="<span class='dot' style='background:"+(c?c.color:"#78716c")+"'></span><span class='t'><b>"+esc(t.description||(c?c.name:"Sem descrição"))+"</b><span>"+(c?c.name:"Sem categoria")+(b?" · "+b.name+(t.paymentMethod==="credito"?" · Crédito":t.paymentMethod==="debito"?" · Débito":""):"")+"</span></span><span class='amt "+(t.type==="receita"?"inc":"exp")+"'>"+(t.type==="receita"?"+ ":"− ")+fmt(t.amountCents)+"</span>";
+ el.onclick=()=>openTxSheet(t);return el;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function renderExtrato(v,inc,exp){
+ const txs=monthTx();
+ const byCat=new Map();
+ for(const t of txs){if(t.type!=="despesa")continue;const c=cat(t.categoryId);const k=t.categoryId||0;const e=byCat.get(k)||{name:c?c.name:"Sem categoria",color:c?c.color:"#78716c",total:0};e.total+=t.amountCents;byCat.set(k,e);}
+ if(byCat.size){const s=document.createElement("section");s.innerHTML="<h3 style='font-size:14px;margin:0 0 12px'>Despesas por categoria</h3>";
+  [...byCat.values()].sort((a,b)=>b.total-a.total).forEach(r=>{const d=document.createElement("div");d.style.marginBottom="12px";
+   d.innerHTML="<div style='display:flex;justify-content:space-between;font-size:14px'><span><span class='dot' style='display:inline-block;background:"+r.color+";margin-right:6px'></span>"+esc(r.name)+"</span><b>"+fmt(r.total)+"</b></div><div class='bar'><i style='background:"+r.color+";width:"+Math.max(4,Math.round(r.total/Math.max(exp,1)*100))+"%'></i></div>";s.appendChild(d);});
+  v.appendChild(s);}
+ const sec=document.createElement("section");
+ if(!txs.length){sec.innerHTML="<div class='empty'><b>Nenhum lançamento neste mês</b><p class='muted'>Toque no botão abaixo para registrar sua primeira receita ou despesa.</p></div>";}
+ else{let cur="";for(const t of txs){if(t.date!==cur){cur=t.date;const h=document.createElement("h3");h.className="day";h.textContent=dayLabel(t.date);sec.appendChild(h);const l=document.createElement("div");l.className="list";l.id="g-"+t.date;sec.appendChild(l);}sec.querySelector("#g-"+CSS.escape(t.date)).appendChild(txRow(t));}}
+ v.appendChild(sec);
+}
+function renderBancos(v){
+ const sec=document.createElement("section");
+ if(!db.banks.length){sec.innerHTML="<div class='empty'><b>Nenhum banco cadastrado</b><p class='muted'>Toque no botão abaixo para adicionar os bancos onde você tem despesas. Depois, ao lançar uma despesa no crédito de um banco, ela aparece na fatura do mês dele.</p></div>";v.appendChild(sec);return;}
+ for(const b of db.banks){
+  const items=monthTx().filter(t=>t.type==="despesa"&&t.bankId===b.id&&t.paymentMethod==="credito");
+  const total=items.reduce((s,t)=>s+t.amountCents,0);
+  const others=[...new Set(db.transactions.filter(t=>t.type==="despesa"&&t.bankId===b.id&&t.paymentMethod==="credito").map(t=>t.date.slice(0,7)))].filter(m=>m!==month).sort();
+  const art=document.createElement("article");art.className="list";art.style.marginBottom="20px";art.style.padding="16px";
+  art.innerHTML="<button class='row' style='padding:0;border:0' id='edit-"+b.id+"'><span class='dot' style='background:"+b.color+"'></span><span class='t'><b>"+esc(b.name)+"</b></span><span class='muted' style='font-size:12px'>Editar</span></button><p class='muted' style='font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 0'>Fatura de "+monthLabel(month)+"</p><p style='font-size:30px;font-weight:800;margin:2px 0'>"+fmt(total)+"</p>";
+  if(!items.length){art.insertAdjacentHTML("beforeend","<p class='muted'>Nenhuma compra no crédito neste mês.</p>");}
+  else{const l=document.createElement("div");l.className="list";items.forEach(t=>l.appendChild(txRow(t)));art.appendChild(l);}
+  if(others.length){const d=document.createElement("div");d.style.marginTop="14px";d.innerHTML="<p class='muted' style='font-size:11px;text-transform:uppercase'>Outras faturas</p>";
+   others.forEach(m=>{const tot=db.transactions.filter(t=>t.type==="despesa"&&t.bankId===b.id&&t.paymentMethod==="credito"&&t.date.slice(0,7)===m).reduce((s,t)=>s+t.amountCents,0);
+    const chip=document.createElement("button");chip.style.cssText="border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;margin:2px 4px 2px 0";
+    chip.textContent=monthLabel(m)+" · "+fmt(tot);chip.onclick=()=>{month=m;render();};d.appendChild(chip);});art.appendChild(d);}
+  sec.appendChild(art);
+  art.querySelector("#edit-"+b.id).onclick=()=>openBankSheet(b);
+ }
+ sec.insertAdjacentHTML("beforeend","<p class='note'>As compras no crédito de cada banco ficam juntas na fatura do mês da compra, como no aplicativo do banco — use as setas de mês no topo para ver as faturas dos próximos meses.</p>");
+ v.appendChild(sec);
+}
+function renderCategorias(v){
+ const sec=document.createElement("section");const l=document.createElement("div");l.className="list";
+ db.categories.forEach(c=>{const b=document.createElement("button");b.className="row";
+  b.innerHTML="<span class='dot' style='background:"+c.color+"'></span><span class='t'><b>"+esc(c.name)+"</b></span><span style='background:var(--surface-alt);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--dim)'>"+(c.kind==="ambos"?"Receita e despesa":c.kind==="receita"?"Receita":"Despesa")+"</span>";
+  b.onclick=()=>openCatSheet(c);l.appendChild(b);});
+ sec.appendChild(l);sec.insertAdjacentHTML("beforeend","<p class='note'>Toque em uma categoria para editar o nome, o tipo ou a cor.</p>");v.appendChild(sec);
+}
+function openSheet(title,html){const r=$("#sheetRoot");r.innerHTML="<div class='sheet'><div><h2>"+title+"</h2>"+html+"</div></div>";
+ r.querySelector(".sheet").addEventListener("click",e=>{if(e.target.classList.contains("sheet"))closeSheet();});return r.querySelector(".sheet>div");}
+function closeSheet(){$("#sheetRoot").innerHTML="";}
+function openTxSheet(tx){
+ const isEdit=!!tx;let type=tx?tx.type:"despesa",digits=tx?String(tx.amountCents):"",desc=tx?tx.description:"",catId=tx?tx.categoryId:null,bankId=tx?tx.bankId:null,pm=tx&&tx.paymentMethod?tx.paymentMethod:"debito",date=tx?tx.date:todayStr();
+ const el=openSheet(isEdit?"Editar lançamento":"Novo lançamento","");
+ function draw(){
+  const cats=db.categories.filter(c=>c.kind===type||c.kind==="ambos");
+  el.innerHTML="<div class='seg'><button id='t-rec' class='"+(type==="receita"?"on":"")+"'>Receita</button><button id='t-des' class='"+(type==="despesa"?"on":"")+"'>Despesa</button></div>"
+  +"<label>Valor</label><input id='f-amt' class='big' inputmode='numeric' placeholder='R$ 0,00' value='"+(digits?fmt(Number(digits)):"")+"'>"
+  +"<label>Descrição</label><input id='f-desc' placeholder='Ex.: Supermercado, Salário…' value='"+esc(desc)+"'>"
+  +"<label>Categoria</label><div class='chips' id='f-cats'><button data-id='' class='"+(catId===null?"on":"")+"'>Sem categoria</button>"+cats.map(c=>"<button data-id='"+c.id+"' class='"+(catId===c.id?"on":"")+"'><span class='dot' style='display:inline-block;background:"+c.color+";margin-right:6px'></span>"+esc(c.name)+"</button>").join("")+"</div>"
+  +"<label>Banco</label>"+(db.banks.length?"<div class='chips' id='f-banks'><button data-id='' class='"+(bankId===null?"on":"")+"'>Sem banco</button>"+db.banks.map(b=>"<button data-id='"+b.id+"' class='"+(bankId===b.id?"on":"")+"'><span class='dot' style='display:inline-block;background:"+b.color+";margin-right:6px'></span>"+esc(b.name)+"</button>").join("")+"</div>":"<p class='muted'>Nenhum banco cadastrado ainda. Cadastre seus bancos na aba Bancos.</p>")
+  +(type==="despesa"&&bankId!==null?"<label>Forma de pagamento</label><div class='seg'><button id='p-deb' class='"+(pm==="debito"?"on":"")+"'>Débito</button><button id='p-cre' class='"+(pm==="credito"?"on":"")+"'>Crédito</button></div>"+(pm==="credito"?"<p class='muted'>Esta compra entra na fatura de "+monthLabel(date.slice(0,7))+" do "+esc((bank(bankId)||{}).name||"")+", junto com as outras compras no crédito do mês.</p>":""):"")
+  +"<label>Data</label><input id='f-date' type='date' value='"+date+"'>"
+  +"<p class='err' id='f-err'></p><button class='primary' id='f-save'>"+(isEdit?"Salvar alterações":"Adicionar")+"</button>"
+  +(isEdit?"<button class='danger' id='f-del'>Excluir lançamento</button>":"");
+  el.querySelector("#t-rec").onclick=()=>{type="receita";if(catId!==null&&!db.categories.some(c=>c.id===catId&&(c.kind==="receita"||c.kind==="ambos")))catId=null;draw();};
+  el.querySelector("#t-des").onclick=()=>{type="despesa";if(catId!==null&&!db.categories.some(c=>c.id===catId&&(c.kind==="despesa"||c.kind==="ambos")))catId=null;draw();};
+  el.querySelector("#f-amt").oninput=e=>{digits=e.target.value.replace(/\D/g,"").slice(0,11);e.target.value=digits?fmt(Number(digits)):"";};
+  el.querySelector("#f-desc").oninput=e=>desc=e.target.value;
+  el.querySelectorAll("#f-cats button").forEach(b=>b.onclick=()=>{catId=b.dataset.id?Number(b.dataset.id):null;draw();});
+  el.querySelectorAll("#f-banks button").forEach(b=>b.onclick=()=>{bankId=b.dataset.id?Number(b.dataset.id):null;draw();});
+  const pd=el.querySelector("#p-deb"),pc=el.querySelector("#p-cre");if(pd)pd.onclick=()=>{pm="debito";draw();};if(pc)pc.onclick=()=>{pm="credito";draw();};
+  el.querySelector("#f-date").onchange=e=>{date=e.target.value;draw();};
+  el.querySelector("#f-save").onclick=()=>{
+   const cents=digits?Number(digits):0;
+   if(cents<=0){el.querySelector("#f-err").textContent="Informe um valor maior que zero.";return;}
+   if(!date){el.querySelector("#f-err").textContent="Escolha a data do lançamento.";return;}
+   const payload={type,amountCents:cents,description:desc.trim(),categoryId,bankId,paymentMethod:type==="despesa"&&bankId!==null?pm:null,date};
+   if(isEdit){Object.assign(tx,payload);}else{db.transactions.push({id:nextId(),...payload});}
+   save();month=date.slice(0,7);closeSheet();render();};
+  const del=el.querySelector("#f-del");if(del)del.onclick=()=>{if(del.dataset.armed){db.transactions=db.transactions.filter(t=>t.id!==tx.id);save();closeSheet();render();}else{del.dataset.armed="1";del.textContent="Toque de novo para confirmar a exclusão";}};
+ }
+ draw();
+}
+function openCatSheet(c){
+ const isEdit=!!c;let name=c?c.name:"",kind=c?c.kind:"despesa",color=c?c.color:PALETTE[0];
+ const el=openSheet(isEdit?"Editar categoria":"Nova categoria","");
+ el.innerHTML="<label>Nome</label><input id='c-name' placeholder='Ex.: Pets, Assinaturas…' value='"+esc(name)+"'>"
+ +"<label>Tipo</label><div class='seg' style='grid-template-columns:1fr 1fr 1fr'><button data-k='despesa'>Despesa</button><button data-k='receita'>Receita</button><button data-k='ambos'>Ambas</button></div>"
+ +"<label>Cor</label><div class='chips' id='c-colors'>"+PALETTE.map(p=>"<button data-c='"+p+"' style='width:40px;height:40px;border-radius:50%;padding:0;background:"+p+";border:"+(color===p?"3px solid var(--text)":"1px solid var(--border)")+"'></button>").join("")+"</div>"
+ +"<p class='err' id='c-err'></p><button class='primary' id='c-save'>"+(isEdit?"Salvar alterações":"Adicionar categoria")+"</button>"
+ +(isEdit?"<button class='danger' id='c-del'>Excluir categoria</button>":"");
+ const upd=()=>{el.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.k===kind));};
+ el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{kind=b.dataset.k;upd();});upd();
+ el.querySelector("#c-name").oninput=e=>name=e.target.value;
+ el.querySelectorAll("#c-colors button").forEach(b=>b.onclick=()=>{color=b.dataset.c;el.querySelectorAll("#c-colors button").forEach(x=>x.style.border=x.dataset.c===color?"3px solid var(--text)":"1px solid var(--border)");});
+ el.querySelector("#c-save").onclick=()=>{if(!name.trim()){el.querySelector("#c-err").textContent="Informe o nome da categoria.";return;}
+  if(isEdit){Object.assign(c,{name:name.trim(),kind,color});}else{db.categories.push({id:nextId(),name:name.trim(),kind,color});}save();closeSheet();render();};
+ const del=el.querySelector("#c-del");if(del)del.onclick=()=>{if(del.dataset.armed){db.transactions.forEach(t=>{if(t.categoryId===c.id)t.categoryId=null;});db.categories=db.categories.filter(x=>x.id!==c.id);save();closeSheet();render();}else{del.dataset.armed="1";del.textContent="Toque de novo para confirmar — os lançamentos ficam sem categoria";}};
+}
+function openBankSheet(b){
+ const isEdit=!!b;let name=b?b.name:"",color=b?b.color:PALETTE[1];
+ const el=openSheet(isEdit?"Editar banco":"Novo banco","");
+ el.innerHTML="<label>Nome do banco</label><input id='b-name' placeholder='Ex.: Nubank, Itaú, Inter…' value='"+esc(name)+"'>"
+ +"<label>Cor</label><div class='chips' id='b-colors'>"+PALETTE.map(p=>"<button data-c='"+p+"' style='width:40px;height:40px;border-radius:50%;padding:0;background:"+p+";border:"+(color===p?"3px solid var(--text)":"1px solid var(--border)")+"'></button>").join("")+"</div>"
+ +"<p class='err' id='b-err'></p><button class='primary' id='b-save'>"+(isEdit?"Salvar alterações":"Adicionar banco")+"</button>"
+ +(isEdit?"<button class='danger' id='b-del'>Excluir banco</button>":"");
+ el.querySelector("#b-name").oninput=e=>name=e.target.value;
+ el.querySelectorAll("#b-colors button").forEach(x=>x.onclick=()=>{color=x.dataset.c;el.querySelectorAll("#b-colors button").forEach(y=>y.style.border=y.dataset.c===color?"3px solid var(--text)":"1px solid var(--border)");});
+ el.querySelector("#b-save").onclick=()=>{if(!name.trim()){el.querySelector("#b-err").textContent="Informe o nome do banco.";return;}
+  if(isEdit){Object.assign(b,{name:name.trim(),color});}else{db.banks.push({id:nextId(),name:name.trim(),color});}save();closeSheet();render();};
+ const del=el.querySelector("#b-del");if(del)del.onclick=()=>{if(del.dataset.armed){db.transactions.forEach(t=>{if(t.bankId===b.id){t.bankId=null;t.paymentMethod=null;}});db.banks=db.banks.filter(x=>x.id!==b.id);save();closeSheet();render();}else{del.dataset.armed="1";del.textContent="Toque de novo para confirmar — os lançamentos ficam sem banco";}};
+}
+$("#prevMonth").onclick=()=>{month=shiftMonth(month,-1);render();};
+$("#nextMonth").onclick=()=>{month=shiftMonth(month,1);render();};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
+$("#fab").onclick=()=>{if(tab==="extrato")openTxSheet(null);else if(tab==="bancos")openBankSheet(null);else openCatSheet(null);};
+$("#exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gestao-financeira-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);};
+$("#importBtn").onclick=()=>$("#importFile").click();
+$("#importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.categories)||!Array.isArray(d.transactions)||!Array.isArray(d.banks))throw 0;
+  if(!confirm("Importar o backup e substituir os dados deste celular?"))return;db=d;if(typeof db.seq!=="number")db.seq=1000;save();render();alert("Backup importado.");}
+  catch(_){alert("Arquivo inválido: escolha um backup exportado pelo app.");}};r.readAsText(f);e.target.value="";};
+render();
+</script>
+</body>
+</html>
